@@ -6,7 +6,7 @@ namespace Cadrastro_Produto
 {
     public partial class MainWindow : Window
     {
-       
+
         private int editingIndex = -1;
 
         public MainWindow()
@@ -21,30 +21,53 @@ namespace Cadrastro_Produto
             string idade = txtIdade.Text?.Trim() ?? "";
             string email = txtEmail.Text?.Trim() ?? "";
 
+            // 1. Validação de Nome
             if (string.IsNullOrEmpty(nome))
             {
                 MessageBox.Show("Informe o nome antes de adicionar.", "Validação", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
 
-            string item = $"{tipo} - Nome: {nome}";
+            // 2. Validação de Idade 
             if (!string.IsNullOrEmpty(idade))
-                item += $", Idade: {idade}";
+            {
+                if (!int.TryParse(idade, out int idadeConvertida) || idadeConvertida < 0 || idadeConvertida > 120)
+                {
+                    MessageBox.Show("Por favor, insira uma idade válida (entre 0 e 120).", "Validação de Idade", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return;
+                }
+            }
+
+            // 3. Validação de E-mail 
             if (!string.IsNullOrEmpty(email))
-                item += $", E-Mail: {email}";
+            {
+                string padraoEmail = @"^[^@\s]+@[^@\s]+\.[^@\s]+$";
+                if (!Regex.IsMatch(email, padraoEmail))
+                {
+                    MessageBox.Show("O formato do e-mail é inválido.", "Validação de E-mail", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return;
+                }
+            }
+
+            string item = $"{tipo} - Nome: {nome}";
+            if (!string.IsNullOrEmpty(idade)) item += $", Idade: {idade}";
+            if (!string.IsNullOrEmpty(email)) item += $", E-Mail: {email}";
 
             if (editingIndex >= 0)
             {
-                
                 listRegistros.Items[editingIndex] = item;
                 ResetEditingState();
             }
             else
             {
-                
                 listRegistros.Items.Add(item);
             }
 
+            LimparCampos();
+        }
+
+        private void LimparCampos()
+        {
             txtNome.Clear();
             txtIdade.Clear();
             txtEmail.Clear();
@@ -102,14 +125,14 @@ namespace Cadrastro_Produto
             }
         }
 
-        
+
         private bool TryParseItem(string item, out string tipo, out string nome, out string idade, out string email)
         {
             tipo = nome = idade = email = string.Empty;
             if (string.IsNullOrWhiteSpace(item))
                 return false;
 
-            
+
             var m = Regex.Match(item, @"^(?<tipo>[^-]+) - Nome: (?<nome>[^,]+)(?:, Idade: (?<idade>[^,]+))?(?:, E-Mail: (?<email>.+))?$");
             if (!m.Success)
                 return false;
@@ -121,7 +144,7 @@ namespace Cadrastro_Produto
             return true;
         }
 
-        
+
         private void ResetEditingState()
         {
             editingIndex = -1;
